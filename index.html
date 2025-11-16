@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyMaker - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.net.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+        }
+        
+        .vanta-canvas {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: -1;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-yellow {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-yellow:hover {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3);
+        }
+        
+        .btn-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-blue:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+            to { box-shadow: 0 0 40px rgba(16, 185, 129, 0.6); }
+        }
+        
+        .balance-glow {
+            background: linear-gradient(135deg, #10b981 0%, #fbbf24 50%, #10b981 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981 0%, #fbbf24 100%);
+            border-radius: 10px;
+            height: 8px;
+            transition: width 0.5s ease;
+        }
+        
+        .notification {
+            animation: slideInRight 0.5s ease;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .spin-wheel {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 8px solid #fff;
+            position: relative;
+            background: conic-gradient(
+                #10b981 0deg 45deg,
+                #fbbf24 45deg 90deg,
+                #3b82f6 90deg 135deg,
+                #ef4444 135deg 180deg,
+                #8b5cf6 180deg 225deg,
+                #f59e0b 225deg 270deg,
+                #06b6d4 270deg 315deg,
+                #10b981 315deg 360deg
+            );
+            transition: transform 3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #fff;
+            z-index: 10;
+        }
+        
+        .quiz-option {
+            transition: all 0.3s ease;
+        }
+        
+        .quiz-option:hover {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: #10b981;
+        }
+        
+        .quiz-option.selected {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .quiz-option.correct {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: #10b981;
+            color: #10b981;
+        }
+        
+        .quiz-option.wrong {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div id="vanta-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="relative z-10 glass-effect m-4 p-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-emerald-400 to-yellow-400 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-coins text-white"></i>
+                </div>
+                <h1 class="text-xl font-bold text-white">MoneyMaker</h1>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="text-gray-300 text-sm">Saldo Anda</p>
+                    <p class="balance-glow text-lg font-bold" id="userBalance">Rp 0</p>
+                </div>
+                <button id="logoutBtn" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fas fa-sign-out-alt text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="relative z-10 p-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Left Column - Quick Actions -->
+            <div class="space-y-6">
+                <!-- Daily Check-in -->
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white">
+                            <i class="fas fa-calendar-check text-emerald-400 mr-2"></i>
+                            Daily Check-in
+                        </h3>
+                        <span class="text-2xl">📅</span>
+                    </div>
+                    
+                    <p class="text-gray-300 mb-4">Dapatkan reward harian Anda!</p>
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-400">Progress</span>
+                            <span class="text-emerald-400" id="checkInStatus">Belum check-in hari ini</span>
+                        </div>
+                        <div class="bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar" id="checkInProgress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <button id="checkInBtn" class="btn-gradient w-full py-3 px-6 rounded-xl text-white font-semibold">
+                        <i class="fas fa-gift mr-2"></i>
+                        Check-in Sekarang (Rp 50.000)
+                    </button>
+                </div>
+                
+                <!-- Watch Ads -->
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white">
+                            <i class="fas fa-play-circle text-yellow-400 mr-2"></i>
+                            Tonton Iklan
+                        </h3>
+                        <span class="text-2xl">📺</span>
+                    </div>
+                    
+                    <p class="text-gray-300 mb-4">Setiap video iklan: <span class="text-yellow-400 font-bold">Rp 5.000</span></p>
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-400">Progress Hari Ini</span>
+                            <span class="text-yellow-400" id="adsProgress">0/12 video</span>
+                        </div>
+                        <div class="bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar" id="adsProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <button id="watchAdsBtn" class="btn-yellow w-full py-3 px-6 rounded-xl text-white font-semibold">
+                        <i class="fas fa-play mr-2"></i>
+                        Tonton Iklan
+                    </button>
+                </div>
+                
+                <!-- Spin Wheel -->
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-white">
+                            <i class="fas fa-dharmachakra text-purple-400 mr-2"></i>
+                            Spin & Win
+                        </h3>
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    
+                    <p class="text-gray-300 mb-4">Putar roda keberuntungan!</p>
+                    <div class="text-center mb-4">
+                        <div class="spin-wheel mx-auto relative" id="spinWheel">
+                            <div class="wheel-pointer"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="text-white font-bold text-sm">SPIN</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="spinBtn" class="btn-gradient w-full py-3 px-6 rounded-xl text-white font-semibold">
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        Spin (Gratis)
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Center Column - Quiz -->
+            <div class="glass-effect p-6 card-hover">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-bold text-white">
+                        <i class="fas fa-brain text-blue-400 mr-2"></i>
+                        Kerja Soal
+                    </h3>
+                    <span class="text-3xl">🧠</span>
+                </div>
+                
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-300">Soal yang terselesaikan</span>
+                        <span class="text-blue-400 font-bold" id="quizCount">0 soal</span>
+                    </div>
+                    <p class="text-sm text-gray-400">Setiap soal benar: <span class="text-blue-400 font-bold">Rp 100.000</span></p>
+                </div>
+                
+                <!-- Quiz Content -->
+                <div id="quizContent">
+                    <div class="mb-6">
+                        <h4 class="text-lg font-semibold text-white mb-4" id="questionText">
+                            Siap untuk memulai?
+                        </h4>
+                        <div class="space-y-3" id="quizOptions">
+                            <div class="quiz-option glass-effect p-4 rounded-xl border border-gray-600 cursor-pointer">
+                                <i class="fas fa-play-circle mr-3"></i>
+                                Mulai Kerja Soal
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <div class="text-sm text-gray-400">
+                            Soal <span id="currentQuestion">0</span> dari <span id="totalQuestions">10</span>
+                        </div>
+                        <button id="quizActionBtn" class="btn-blue py-2 px-6 rounded-xl text-white font-semibold">
+                            Mulai
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Stats & Withdraw -->
+            <div class="space-y-6">
+                <!-- Earnings Stats -->
+                <div class="glass-effect p-6">
+                    <h3 class="text-xl font-bold text-white mb-4">
+                        <i class="fas fa-chart-line text-emerald-400 mr-2"></i>
+                        Statistik Penghasilan
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Total Penghasilan</span>
+                            <span class="text-emerald-400 font-bold" id="totalEarnings">Rp 0</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Dari Check-in</span>
+                            <span class="text-blue-400 font-bold" id="checkInEarnings">Rp 0</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Dari Iklan</span>
+                            <span class="text-yellow-400 font-bold" id="adsEarnings">Rp 0</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Dari Soal</span>
+                            <span class="text-purple-400 font-bold" id="quizEarnings">Rp 0</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-300">Dari Spin</span>
+                            <span class="text-pink-400 font-bold" id="spinEarnings">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Withdraw Section -->
+                <div class="glass-effect p-6 card-hover pulse-glow">
+                    <h3 class="text-xl font-bold text-white mb-4">
+                        <i class="fas fa-wallet text-emerald-400 mr-2"></i>
+                        Penarikan
+                    </h3>
+                    
+                    <p class="text-gray-300 mb-4">Minimum penarikan: <span class="text-emerald-400 font-bold">Rp 50.000</span></p>
+                    
+                    <div class="space-y-3">
+                        <select id="withdrawMethod" class="w-full p-3 rounded-xl bg-gray-700 text-white border border-gray-600 focus:border-emerald-500 focus:outline-none">
+                            <option value="">Pilih Metode</option>
+                            <option value="dana">DANA</option>
+                            <option value="ovo">OVO</option>
+                            <option value="gopay">GoPay</option>
+                            <option value="shopeepay">ShopeePay</option>
+                        </select>
+                        
+                        <input type="text" id="withdrawNumber" placeholder="Nomor E-Wallet" class="w-full p-3 rounded-xl bg-gray-700 text-white border border-gray-600 focus:border-emerald-500 focus:outline-none">
+                        
+                        <input type="number" id="withdrawAmount" placeholder="Jumlah Penarikan" class="w-full p-3 rounded-xl bg-gray-700 text-white border border-gray-600 focus:border-emerald-500 focus:outline-none">
+                        
+                        <button id="withdrawBtn" class="btn-gradient w-full py-3 px-6 rounded-xl text-white font-semibold">
+                            <i class="fas fa-paper-plane mr-2"></i>
+                            Tarik Dana
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="glass-effect p-6">
+                    <h3 class="text-xl font-bold text-white mb-4">
+                        <i class="fas fa-history text-blue-400 mr-2"></i>
+                        Aktivitas Terbaru
+                    </h3>
+                    
+                    <div class="space-y-3 max-h-48 overflow-y-auto" id="activityList">
+                        <div class="text-gray-400 text-sm text-center py-4">
+                            Belum ada aktivitas
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="fixed top-4 right-4 glass-effect p-4 rounded-xl text-white z-50 hidden">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-emerald-400 mr-3"></i>
+            <span id="notificationText"></span>
+        </div>
+    </div>
+    
+    <!-- Loading Modal -->
+    <div id="loadingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-effect p-8 text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-emerald-400 mx-auto mb-4"></div>
+            <p class="text-white text-lg" id="loadingText">Memproses...</p>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Vanta.js background
+        VANTA.NET({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x10b981,
+            backgroundColor: 0x0f172a,
+            points: 8.00,
+            maxDistance: 25.00,
+            spacing: 18.00
+        });
+        
+        // Quiz data
+        const quizData = [
+            {
+                question: "Berapakah hasil dari 15 + 27?",
+                options: ["41", "42", "43", "44"],
+                correct: 1
+            },
+            {
+                question: "Apa ibu kota Indonesia?",
+                options: ["Surabaya", "Bandung", "Jakarta", "Medan"],
+                correct: 2
+            },
+            {
+                question: "Berapa jumlah hari dalam satu tahun?",
+                options: ["364", "365", "366", "367"],
+                correct: 1
+            },
+            {
+                question: "Siapa penemu lampu pijar?",
+                options: ["Newton", "Einstein", "Edison", "Tesla"],
+                correct: 2
+            },
+            {
+                question: "Berapakah 8 × 7?",
+                options: ["54", "55", "56", "57"],
+                correct: 2
+            },
+            {
+                question: "Planet terbesar di tata surya?",
+                options: ["Bumi", "Mars", "Jupiter", "Saturnus"],
+                correct: 2
+            },
+            {
+                question: "Apa warna pada bendera Indonesia?",
+                options: ["Merah Putih", "Merah Biru", "Putih Biru", "Hitam Putih"],
+                correct: 0
+            },
+            {
+                question: "Berapa sudut dalam segitiga?",
+                options: ["90°", "180°", "270°", "360°"],
+                correct: 1
+            },
+            {
+                question: "Apa mata uang Jepang?",
+                options: ["Won", "Yuan", "Yen", "Dollar"],
+                correct: 2
+            },
+            {
+                question: "Siapa presiden pertama Indonesia?",
+                options: ["Soekarno", "Soeharto", "Habibie", "Gus Dur"],
+                correct: 0
+            }
+        ];
+        
+        // App state
+        let userData = {
+            balance: 0,
+            totalEarned: 0,
+            checkInEarnings: 0,
+            adsEarnings: 0,
+            quizEarnings: 0,
+            spinEarnings: 0,
+            lastCheckIn: null,
+            adsWatched: 0,
+            todayAds: 0,
+            lastAdsDate: null,
+            completedQuizzes: [],
+            withdrawalHistory: [],
+            activities: []
+        };
+        
+        let currentQuizIndex = 0;
+        let quizActive = false;
+        let selectedOption = null;
+        
+        // Load user data
+        function loadUserData() {
+            const saved = localStorage.getItem('moneymaker_user');
+            if (saved) {
+                const savedData = JSON.parse(saved);
+                userData = { ...userData, ...savedData };
+            }
+            updateUI();
+        }
+        
+        // Save user data
+        function saveUserData() {
+            localStorage.setItem('moneymaker_user', JSON.stringify(userData));
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('userBalance').textContent = formatRupiah(userData.balance);
+            document.getElementById('totalEarnings').textContent = formatRupiah(userData.totalEarned);
+            document.getElementById('checkInEarnings').textContent = formatRupiah(userData.checkInEarnings);
+            document.getElementById('adsEarnings').textContent = formatRupiah(userData.adsEarnings);
+            document.getElementById('quizEarnings').textContent = formatRupiah(userData.quizEarnings);
+            document.getElementById('spinEarnings').textContent = formatRupiah(userData.spinEarnings);
+            
+            // Update check-in status
+            const today = new Date().toDateString();
+            const isCheckedIn = userData.lastCheckIn === today;
+            document.getElementById('checkInStatus').textContent = isCheckedIn ? 'Sudah check-in hari ini' : 'Belum check-in hari ini';
+            document.getElementById('checkInProgress').style.width = isCheckedIn ? '100%' : '0%';
+            
+            // Update ads progress
+            document.getElementById('adsProgress').textContent = `${userData.todayAds}/12 video`;
+            document.getElementById('adsProgressBar').style.width = `${(userData.todayAds / 12) * 100}%`;
+            
+            // Update quiz count
+            document.getElementById('quizCount').textContent = `${userData.completedQuizzes.length} soal`;
+            
+            // Update activity list
+            updateActivityList();
+        }
+        
+        // Format rupiah
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('i');
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle text-emerald-400 mr-3';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle text-red-400 mr-3';
+            }
+            
+            document.getElementById('notificationText').textContent = message;
+            notification.classList.remove('hidden');
+            
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Add activity
+        function addActivity(activity) {
+            userData.activities.unshift({
+                ...activity,
+                timestamp: new Date().toLocaleString('id-ID')
+            });
+            
+            if (userData.activities.length > 10) {
+                userData.activities = userData.activities.slice(0, 10);
+            }
+            
+            saveUserData();
+            updateUI();
+        }
+        
+        // Update activity list
+        function updateActivityList() {
+            const activityList = document.getElementById('activityList');
+            
+            if (userData.activities.length === 0) {
+                activityList.innerHTML = '<div class="text-gray-400 text-sm text-center py-4">Belum ada aktivitas</div>';
+                return;
+            }
+            
+            activityList.innerHTML = userData.activities.map(activity => `
+                <div class="flex justify-between items-center py-2 border-b border-gray-600 last:border-b-0">
+                    <div>
+                        <p class="text-white text-sm">${activity.title}</p>
+                        <p class="text-gray-400 text-xs">${activity.timestamp}</p>
+                    </div>
+                    <span class="text-${activity.type === 'earning' ? 'emerald' : 'blue'}-400 font-semibold text-sm">
+                        ${activity.amount ? formatRupiah(activity.amount) : ''}
+                    </span>
+                </div>
+            `).join('');
+        }
+        
+        // Check-in handler
+        document.getElementById('checkInBtn').addEventListener('click', function() {
+            const today = new Date().toDateString();
+            
+            if (userData.lastCheckIn === today) {
+                showNotification('Anda sudah melakukan check-in hari ini!', 'error');
+                return;
+            }
+            
+            userData.lastCheckIn = today;
+            userData.balance += 50000;
+            userData.totalEarned += 50000;
+            userData.checkInEarnings += 50000;
+            
+            addActivity({
+                title: 'Daily Check-in',
+                type: 'earning',
+                amount: 50000
+            });
+            
+            saveUserData();
+            updateUI();
+            showNotification('Check-in berhasil! Anda mendapatkan Rp 50.000');
+        });
+        
+        // Watch ads handler
+        document.getElementById('watchAdsBtn').addEventListener('click', function() {
+            if (userData.todayAds >= 12) {
+                showNotification('Anda sudah menonton 12 video hari ini!', 'error');
+                return;
+            }
+            
+            const modal = document.getElementById('loadingModal');
+            const loadingText = document.getElementById('loadingText');
+            
+            modal.classList.remove('hidden');
+            loadingText.textContent = 'Menonton iklan...';
+            
+            // Simulate watching ad
+            setTimeout(() => {
+                userData.todayAds += 1;
+                userData.balance += 5000;
+                userData.totalEarned += 5000;
+                userData.adsEarnings += 5000;
+                
+                addActivity({
+                    title: `Menonton iklan #${userData.todayAds}`,
+                    type: 'earning',
+                    amount: 5000
+                });
+                
+                saveUserData();
+                updateUI();
+                modal.classList.add('hidden');
+                showNotification('Iklan selesai! Anda mendapatkan Rp 5.000');
+            }, 3000);
+        });
+        
+        // Spin wheel handler
+        document.getElementById('spinBtn').addEventListener('click', function() {
+            const wheel = document.getElementById('spinWheel');
+            const prizes = [10000, 25000, 50000, 75000, 100000, 150000, 200000, 500000];
+            const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+            const spins = 5 + Math.random() * 3; // 5-8 full spins
+            const finalAngle = Math.random() * 360;
+            
+            wheel.style.transform = `rotate(${spins * 360 + finalAngle}deg)`;
+            
+            setTimeout(() => {
+                userData.balance += randomPrize;
+                userData.totalEarned += randomPrize;
+                userData.spinEarnings += randomPrize;
+                
+                addActivity({
+                    title: 'Spin & Win',
+                    type: 'earning',
+                    amount: randomPrize
+                });
+                
+                saveUserData();
+                updateUI();
+                showNotification(`Selamat! Anda mendapatkan ${formatRupiah(randomPrize)} dari spin!`);
+            }, 3000);
+        });
+        
+        // Quiz handlers
+        document.getElementById('quizActionBtn').addEventListener('click', function() {
+            if (!quizActive) {
+                startQuiz();
+            } else {
+                checkAnswer();
+            }
+        });
+        
+        function startQuiz() {
+            quizActive = true;
+            currentQuizIndex = 0;
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            if (currentQuizIndex >= quizData.length) {
+                finishQuiz();
+                return;
+            }
+            
+            const question = quizData[currentQuizIndex];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQuestion').textContent = currentQuizIndex + 1;
+            document.getElementById('totalQuestions').textContent = quizData.length;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = question.options.map((option, index) => `
+                <div class="quiz-option glass-effect p-4 rounded-xl border border-gray-600 cursor-pointer" data-index="${index}">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + index)}.</span>
+                    ${option}
+                </div>
+            `).join('');
+            
+            // Add click handlers to options
+            optionsContainer.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    optionsContainer.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedOption = parseInt(this.dataset.index);
+                });
+            });
+            
+            document.getElementById('quizActionBtn').textContent = 'Jawab';
+        }
+        
+        function checkAnswer() {
+            if (selectedOption === null) {
+                showNotification('Pilih jawaban terlebih dahulu!', 'error');
+                return;
+            }
+            
+            const question = quizData[currentQuizIndex];
+            const isCorrect = selectedOption === question.correct;
+            
+            // Show correct answer
+            const options = document.getElementById('quizOptions').querySelectorAll('.quiz-option');
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedOption && !isCorrect) {
+                    option.classList.add('wrong');
+                }
+            });
+            
+            if (isCorrect) {
+                userData.balance += 100000;
+                userData.totalEarned += 100000;
+                userData.quizEarnings += 100000;
+                userData.completedQuizzes.push(currentQuizIndex);
+                
+                addActivity({
+                    title: `Menjawab soal #${currentQuizIndex + 1} dengan benar`,
+                    type: 'earning',
+                    amount: 100000
+                });
+                
+                showNotification('Jawaban benar! Anda mendapatkan Rp 100.000');
+            } else {
+                showNotification('Jawaban salah! Coba lagi di soal berikutnya.', 'error');
+            }
+            
+            saveUserData();
+            updateUI();
+            
+            setTimeout(() => {
+                currentQuizIndex++;
+                selectedOption = null;
+                loadQuestion();
+            }, 2000);
+        }
+        
+        function finishQuiz() {
+            quizActive = false;
+            document.getElementById('questionText').textContent = 'Selamat! Anda telah menyelesaikan semua soal.';
+            document.getElementById('quizOptions').innerHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-trophy text-4xl text-yellow-400 mb-4"></i>
+                    <p class="text-white text-lg">Total penghasilan dari soal: ${formatRupiah(userData.quizEarnings)}</p>
+                </div>
+            `;
+            document.getElementById('quizActionBtn').textContent = 'Mulai Lagi';
+        }
+        
+        // Withdraw handler
+        document.getElementById('withdrawBtn').addEventListener('click', function() {
+            const method = document.getElementById('withdrawMethod').value;
+            const number = document.getElementById('withdrawNumber').value;
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            
+            if (!method || !number || !amount) {
+                showNotification('Lengkapi semua data penarikan!', 'error');
+                return;
+            }
+            
+            if (amount < 50000) {
+                showNotification('Minimum penarikan adalah Rp 50.000!', 'error');
+                return;
+            }
+            
+            if (amount > userData.balance) {
+                showNotification('Saldo tidak cukup!', 'error');
+                return;
+            }
+            
+            const modal = document.getElementById('loadingModal');
+            const loadingText = document.getElementById('loadingText');
+            
+            modal.classList.remove('hidden');
+            loadingText.textContent = 'Memproses penarikan...';
+            
+            setTimeout(() => {
+                userData.balance -= amount;
+                userData.withdrawalHistory.push({
+                    method: method,
+                    number: number,
+                    amount: amount,
+                    date: new Date().toLocaleString('id-ID'),
+                    status: 'success'
+                });
+                
+                addActivity({
+                    title: `Penarikan ke ${method.toUpperCase()}`,
+                    type: 'withdrawal',
+                    amount: amount
+                });
+                
+                saveUserData();
+                updateUI();
+                modal.classList.add('hidden');
+                
+                // Clear form
+                document.getElementById('withdrawMethod').value = '';
+                document.getElementById('withdrawNumber').value = '';
+                document.getElementById('withdrawAmount').value = '';
+                
+                showNotification(`Penarikan berhasil! ${formatRupiah(amount)} telah dikirim ke ${method.toUpperCase()}`);
+            }, 3000);
+        });
+        
+        // Logout handler
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                localStorage.removeItem('moneymaker_user');
+                window.location.href = 'login.html';
+            }
+        });
+        
+        // Initialize app
+        loadUserData();
+        
+        // Reset daily ads count at midnight
+        const now = new Date();
+        const tomorrow = new Date(now);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(0, 0, 0, 0);
+        
+        const msUntilMidnight = tomorrow.getTime() - now.getTime();
+        
+        setTimeout(() => {
+            userData.todayAds = 0;
+            userData.lastAdsDate = new Date().toDateString();
+            saveUserData();
+            updateUI();
+            
+            // Set daily reset
+            setInterval(() => {
+                userData.todayAds = 0;
+                userData.lastAdsDate = new Date().toDateString();
+                saveUserData();
+                updateUI();
+            }, 24 * 60 * 60 * 1000);
+        }, msUntilMidnight);
+    </script>
+</body>
+</html>

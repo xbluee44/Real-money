@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyMaker - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.birds.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .vanta-canvas {
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            z-index: -1;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+        
+        .input-glass {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .input-glass:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+            to { box-shadow: 0 0 40px rgba(16, 185, 129, 0.6); }
+        }
+        
+        .logo-text {
+            background: linear-gradient(135deg, #10b981 0%, #fbbf24 50%, #10b981 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="vanta-bg"></div>
+    
+    <!-- Hero Section with Logo -->
+    <div class="relative z-10 flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="floating-element mb-8">
+            <div class="w-24 h-24 bg-gradient-to-br from-emerald-400 to-yellow-400 rounded-3xl flex items-center justify-center shadow-2xl">
+                <i class="fas fa-coins text-4xl text-white"></i>
+            </div>
+        </div>
+        
+        <h1 class="logo-text text-5xl font-black mb-2 text-center">MoneyMaker</h1>
+        <p class="text-gray-300 text-lg mb-12 text-center">Dapatkan penghasilan dengan mudah</p>
+        
+        <!-- Login Form -->
+        <div class="glass-effect p-8 w-full max-w-md pulse-glow">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">Masuk ke Akun</h2>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Email atau Username</label>
+                    <input type="text" id="username" class="input-glass w-full px-4 py-3 rounded-xl text-white placeholder-gray-400 focus:outline-none" placeholder="Masukkan email atau username" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="password" class="input-glass w-full px-4 py-3 rounded-xl text-white placeholder-gray-400 focus:outline-none pr-12" placeholder="Masukkan password" required>
+                        <button type="button" id="togglePassword" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="rounded border-gray-300 text-emerald-500 focus:ring-emerald-500">
+                        <span class="ml-2 text-sm text-gray-300">Ingat saya</span>
+                    </label>
+                    <a href="#" class="text-sm text-emerald-400 hover:text-emerald-300">Lupa password?</a>
+                </div>
+                
+                <button type="submit" class="btn-gradient w-full py-3 px-6 rounded-xl text-white font-semibold text-lg">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Masuk Sekarang
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-gray-400 text-sm">Belum punya akun?</p>
+                <button id="registerBtn" class="text-emerald-400 hover:text-emerald-300 font-medium">Daftar Sekarang</button>
+            </div>
+        </div>
+        
+        <!-- Features Preview -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+            <div class="glass-effect p-6 text-center">
+                <i class="fas fa-calendar-check text-3xl text-emerald-400 mb-3"></i>
+                <h3 class="text-white font-semibold mb-2">Daily Check-in</h3>
+                <p class="text-gray-400 text-sm">Dapatkan <span class="text-emerald-400 font-bold">Rp 50.000</span> setiap hari</p>
+            </div>
+            
+            <div class="glass-effect p-6 text-center">
+                <i class="fas fa-play-circle text-3xl text-yellow-400 mb-3"></i>
+                <h3 class="text-white font-semibold mb-2">Tonton Iklan</h3>
+                <p class="text-gray-400 text-sm">Setiap video <span class="text-yellow-400 font-bold">Rp 5.000</span> (12x/hari)</p>
+            </div>
+            
+            <div class="glass-effect p-6 text-center">
+                <i class="fas fa-brain text-3xl text-blue-400 mb-3"></i>
+                <h3 class="text-white font-semibold mb-2">Kerja Soal</h3>
+                <p class="text-gray-400 text-sm">Setiap soal <span class="text-blue-400 font-bold">Rp 100.000</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-effect p-8 w-full max-w-md mx-4">
+            <h2 class="text-2xl font-bold text-white mb-6 text-center">Daftar Akun Baru</h2>
+            
+            <form id="registerForm" class="space-y-4">
+                <div>
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Nama Lengkap</label>
+                    <input type="text" id="fullName" class="input-glass w-full px-4 py-3 rounded-xl text-white placeholder-gray-400 focus:outline-none" placeholder="Masukkan nama lengkap" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Email</label>
+                    <input type="email" id="email" class="input-glass w-full px-4 py-3 rounded-xl text-white placeholder-gray-400 focus:outline-none" placeholder="Masukkan email" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Username</label>
+                    <input type="text" id="newUsername" class="input-glass w-full px-4 py-3 rounded-xl text-white placeholder-gray-400 focus:outline-none" placeholder="Masukkan username" required>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="newPassword" class="input-glass w-full px-4 py-3 rounded-xl text-white placeholder-gray-400 focus:outline-none" placeholder="Masukkan password" required>
+                </div>
+                
+                <div class="flex gap-3 mt-6">
+                    <button type="button" id="closeModal" class="flex-1 py-3 px-6 rounded-xl bg-gray-600 text-white font-semibold hover:bg-gray-700">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 btn-gradient py-3 px-6 rounded-xl text-white font-semibold">
+                        Daftar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize Vanta.js background
+        VANTA.BIRDS({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            backgroundColor: 0x0f172a,
+            color1: 0x10b981,
+            color2: 0xfbbf24,
+            birdSize: 1.20,
+            wingSpan: 25.00,
+            speedLimit: 3.00,
+            separation: 20.00,
+            alignment: 20.00,
+            cohesion: 20.00,
+            quantity: 3.00
+        });
+        
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const password = document.getElementById('password');
+            const icon = this.querySelector('i');
+            
+            if (password.type === 'password') {
+                password.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                password.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+        
+        // Modal functionality
+        document.getElementById('registerBtn').addEventListener('click', function() {
+            document.getElementById('registerModal').classList.remove('hidden');
+        });
+        
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('registerModal').classList.add('hidden');
+        });
+        
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simulate login process
+            const button = this.querySelector('button[type="submit"]');
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                // Store user data
+                const userData = {
+                    username: username,
+                    balance: 0,
+                    totalEarned: 0,
+                    lastCheckIn: null,
+                    adsWatched: 0,
+                    todayAds: 0,
+                    lastAdsDate: null,
+                    completedQuizzes: [],
+                    withdrawalHistory: []
+                };
+                
+                localStorage.setItem('moneymaker_user', JSON.stringify(userData));
+                
+                // Redirect to dashboard
+                window.location.href = 'index.html';
+            }, 2000);
+        });
+        
+        // Register form handler
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            
+            // Simulate registration
+            const button = this.querySelector('button[type="submit"]');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mendaftar...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                alert('Registrasi berhasil! Silakan login dengan akun Anda.');
+                document.getElementById('registerModal').classList.add('hidden');
+                button.innerHTML = 'Daftar';
+                button.disabled = false;
+                
+                // Clear form
+                this.reset();
+            }, 2000);
+        });
+        
+        // Close modal when clicking outside
+        document.getElementById('registerModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

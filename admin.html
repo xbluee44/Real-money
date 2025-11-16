@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMmax Technology Limited - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/3.0.3/plotly.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+        
+        .notification {
+            animation: slideInRight 0.5s ease;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .request-pending {
+            border-left: 4px solid #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        
+        .request-processing {
+            border-left: 4px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .request-completed {
+            border-left: 4px solid #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .request-failed {
+            border-left: 4px solid #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="glass-effect m-4 p-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-white">PMmax Technology Limited</h1>
+                    <p class="text-gray-300 text-sm">Admin Dashboard</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="text-gray-300 text-sm">Total Permintaan</p>
+                    <p class="text-blue-400 text-lg font-bold" id="totalRequests">0</p>
+                </div>
+                <button id="logoutBtn" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fas fa-sign-out-alt text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="p-4">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2">
+                    <i class="fas fa-cogs text-blue-400 mr-3"></i>
+                    Admin Panel - Penarikan Dana
+                </h2>
+                <p class="text-gray-300">Kelola permintaan penarikan dari pengguna</p>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Permintaan Baru</p>
+                            <p class="text-yellow-400 text-2xl font-bold" id="pendingRequests">0</p>
+                        </div>
+                        <i class="fas fa-clock text-yellow-400 text-3xl"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Dalam Proses</p>
+                            <p class="text-blue-400 text-2xl font-bold" id="processingRequests">0</p>
+                        </div>
+                        <i class="fas fa-spinner text-blue-400 text-3xl"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Berhasil</p>
+                            <p class="text-emerald-400 text-2xl font-bold" id="completedRequests">0</p>
+                        </div>
+                        <i class="fas fa-check-circle text-emerald-400 text-3xl"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-300 text-sm">Total Hari Ini</p>
+                            <p class="text-purple-400 text-2xl font-bold" id="todayTotal">Rp 0</p>
+                        </div>
+                        <i class="fas fa-wallet text-purple-400 text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Filter and Actions -->
+            <div class="glass-effect p-6 mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                    <div class="flex items-center space-x-4">
+                        <div>
+                            <label class="text-gray-300 text-sm mr-2">Filter Status:</label>
+                            <select id="statusFilter" class="bg-gray-700 text-white border border-gray-600 rounded-lg px-3 py-2 focus:border-blue-500 focus:outline-none">
+                                <option value="all">Semua Status</option>
+                                <option value="pending">Menunggu</option>
+                                <option value="processing">Diproses</option>
+                                <option value="success">Berhasil</option>
+                                <option value="failed">Gagal</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-300 text-sm mr-2">Metode:</label>
+                            <select id="methodFilter" class="bg-gray-700 text-white border border-gray-600 rounded-lg px-3 py-2 focus:border-blue-500 focus:outline-none">
+                                <option value="all">Semua Metode</option>
+                                <option value="dana">DANA</option>
+                                <option value="ovo">OVO</option>
+                                <option value="gopay">GoPay</option>
+                                <option value="shopeepay">ShopeePay</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <button id="refreshBtn" class="btn-gradient px-4 py-2 rounded-lg text-white font-semibold">
+                            <i class="fas fa-sync-alt mr-2"></i>
+                            Refresh
+                        </button>
+                        <button id="exportBtn" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded-lg text-white font-semibold transition-colors">
+                            <i class="fas fa-download mr-2"></i>
+                            Export Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Requests List -->
+            <div class="glass-effect p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-white">
+                        <i class="fas fa-list text-blue-400 mr-2"></i>
+                        Daftar Permintaan Penarikan
+                    </h3>
+                    <span class="text-gray-400 text-sm" id="requestCount">0 permintaan</span>
+                </div>
+                
+                <div id="requestsList" class="space-y-4">
+                    <div class="text-center text-gray-400 py-12">
+                        <i class="fas fa-inbox text-4xl mb-4"></i>
+                        <p>Belum ada permintaan penarikan</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Analytics Chart -->
+            <div class="glass-effect p-6 mt-6">
+                <h3 class="text-xl font-bold text-white mb-6">
+                    <i class="fas fa-chart-line text-blue-400 mr-2"></i>
+                    Analisis Penarikan Harian
+                </h3>
+                <div id="analyticsChart" style="height: 400px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="fixed top-4 right-4 glass-effect p-4 rounded-xl text-white z-50 hidden">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-emerald-400 mr-3"></i>
+            <span id="notificationText"></span>
+        </div>
+    </div>
+    
+    <!-- Processing Modal -->
+    <div id="processingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-effect p-8 text-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-400 mx-auto mb-4"></div>
+            <p class="text-white text-lg" id="processingText">Memproses...</p>
+        </div>
+    </div>
+    
+    <!-- Detail Modal -->
+    <div id="detailModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="glass-effect p-8 w-full max-w-md mx-4">
+            <h3 class="text-2xl font-bold text-white mb-6">Detail Permintaan</h3>
+            <div id="detailContent" class="space-y-4">
+                <!-- Content will be filled dynamically -->
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button id="closeDetailModal" class="flex-1 py-3 px-6 rounded-xl bg-gray-600 text-white font-semibold hover:bg-gray-700">
+                    Tutup
+                </button>
+                <button id="processRequestBtn" class="flex-1 btn-success py-3 px-6 rounded-xl text-white font-semibold">
+                    Proses Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Admin state
+        let adminData = {
+            requests: [],
+            processedToday: 0,
+            totalAmountToday: 0
+        };
+        
+        let currentRequestId = null;
+        
+        // Initialize admin
+        function initializeAdmin() {
+            loadAdminData();
+            updateStatistics();
+            renderRequestsList();
+            initializeChart();
+            
+            // Auto refresh every 30 seconds
+            setInterval(() => {
+                loadAdminData();
+                updateStatistics();
+                renderRequestsList();
+            }, 30000);
+        }
+        
+        // Load admin data
+        function loadAdminData() {
+            const saved = localStorage.getItem('admin_requests');
+            if (saved) {
+                adminData.requests = JSON.parse(saved);
+            }
+            
+            // Add sample data if empty (for demo)
+            if (adminData.requests.length === 0) {
+                addSampleData();
+            }
+        }
+        
+        // Add sample data for demonstration
+        function addSampleData() {
+            const sampleRequests = [
+                {
+                    id: 'REQ' + (Date.now() - 86400000),
+                    date: new Date(Date.now() - 86400000).toLocaleString('id-ID'),
+                    method: 'dana',
+                    number: '081234567890',
+                    ownerName: 'Budi Santoso',
+                    amount: 100000,
+                    status: 'success',
+                    admin: 'PMmax Technology Limited',
+                    processedDate: new Date(Date.now() - 86400000).toLocaleString('id-ID')
+                },
+                {
+                    id: 'REQ' + (Date.now() - 3600000),
+                    date: new Date(Date.now() - 3600000).toLocaleString('id-ID'),
+                    method: 'ovo',
+                    number: '082345678901',
+                    ownerName: 'Siti Nurhaliza',
+                    amount: 50000,
+                    status: 'pending',
+                    admin: 'PMmax Technology Limited'
+                },
+                {
+                    id: 'REQ' + (Date.now() - 1800000),
+                    date: new Date(Date.now() - 1800000).toLocaleString('id-ID'),
+                    method: 'gopay',
+                    number: '083456789012',
+                    ownerName: 'Andi Wijaya',
+                    amount: 75000,
+                    status: 'processing',
+                    admin: 'PMmax Technology Limited',
+                    processingDate: new Date(Date.now() - 1800000).toLocaleString('id-ID')
+                }
+            ];
+            
+            adminData.requests = sampleRequests;
+            localStorage.setItem('admin_requests', JSON.stringify(adminData.requests));
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            const pending = adminData.requests.filter(r => r.status === 'pending').length;
+            const processing = adminData.requests.filter(r => r.status === 'processing').length;
+            const completed = adminData.requests.filter(r => r.status === 'success').length;
+            
+            const today = new Date().toDateString();
+            const todayRequests = adminData.requests.filter(r => 
+                new Date(r.date).toDateString() === today && r.status === 'success'
+            );
+            const todayTotal = todayRequests.reduce((sum, r) => sum + r.amount, 0);
+            
+            document.getElementById('pendingRequests').textContent = pending;
+            document.getElementById('processingRequests').textContent = processing;
+            document.getElementById('completedRequests').textContent = completed;
+            document.getElementById('totalRequests').textContent = adminData.requests.length;
+            document.getElementById('todayTotal').textContent = formatRupiah(todayTotal);
+        }
+        
+        // Render requests list
+        function renderRequestsList() {
+            const requestsList = document.getElementById('requestsList');
+            const statusFilter = document.getElementById('statusFilter').value;
+            const methodFilter = document.getElementById('methodFilter').value;
+            
+            let filteredRequests = adminData.requests;
+            
+            if (statusFilter !== 'all') {
+                filteredRequests = filteredRequests.filter(r => r.status === statusFilter);
+            }
+            
+            if (methodFilter !== 'all') {
+                filteredRequests = filteredRequests.filter(r => r.method === methodFilter);
+            }
+            
+            // Sort by date (newest first)
+            filteredRequests.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            document.getElementById('requestCount').textContent = `${filteredRequests.length} permintaan`;
+            
+            if (filteredRequests.length === 0) {
+                requestsList.innerHTML = `
+                    <div class="text-center text-gray-400 py-12">
+                        <i class="fas fa-inbox text-4xl mb-4"></i>
+                        <p>Tidak ada permintaan yang sesuai filter</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            requestsList.innerHTML = filteredRequests.map(request => {
+                let statusClass = '';
+                let statusText = '';
+                let actionButtons = '';
+                
+                switch(request.status) {
+                    case 'pending':
+                        statusClass = 'request-pending';
+                        statusText = 'Menunggu Diproses';
+                        actionButtons = `
+                            <button onclick="processRequest('${request.id}')" class="btn-success px-3 py-1 rounded text-white text-sm mr-2">
+                                <i class="fas fa-check mr-1"></i>Proses
+                            </button>
+                            <button onclick="rejectRequest('${request.id}')" class="btn-danger px-3 py-1 rounded text-white text-sm">
+                                <i class="fas fa-times mr-1"></i>Tolak
+                            </button>
+                        `;
+                        break;
+                    case 'processing':
+                        statusClass = 'request-processing';
+                        statusText = 'Sedang Diproses';
+                        actionButtons = `
+                            <button onclick="completeRequest('${request.id}')" class="btn-success px-3 py-1 rounded text-white text-sm mr-2">
+                                <i class="fas fa-check mr-1"></i>Selesai
+                            </button>
+                            <button onclick="rejectRequest('${request.id}')" class="btn-danger px-3 py-1 rounded text-white text-sm">
+                                <i class="fas fa-times mr-1"></i>Tolak
+                            </button>
+                        `;
+                        break;
+                    case 'success':
+                        statusClass = 'request-completed';
+                        statusText = 'Berhasil Dikirim';
+                        actionButtons = `
+                            <span class="text-emerald-400 text-sm">
+                                <i class="fas fa-check mr-1"></i>Selesai
+                            </span>
+                        `;
+                        break;
+                    case 'failed':
+                        statusClass = 'request-failed';
+                        statusText = 'Ditolak/Gagal';
+                        actionButtons = `
+                            <span class="text-red-400 text-sm">
+                                <i class="fas fa-times mr-1"></i>Gagal
+                            </span>
+                        `;
+                        break;
+                }
+                
+                return `
+                    <div class="glass-effect p-4 ${statusClass} card-hover cursor-pointer" onclick="showDetail('${request.id}')">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-3 mb-2">
+                                    <span class="text-xs bg-gray-600 text-white px-2 py-1 rounded">${request.id}</span>
+                                    <span class="text-white font-semibold">${request.ownerName}</span>
+                                </div>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-gray-400">Metode:</span>
+                                        <span class="text-white ml-1">${request.method.toUpperCase()}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400">Nomor:</span>
+                                        <span class="text-white ml-1">${request.number}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400">Jumlah:</span>
+                                        <span class="text-emerald-400 font-bold ml-1">${formatRupiah(request.amount)}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-400">Tanggal:</span>
+                                        <span class="text-white ml-1">${request.date}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-4 md:mt-0">
+                                <span class="px-2 py-1 text-xs rounded-full ${
+                                    request.status === 'pending' ? 'bg-yellow-500 text-black' :
+                                    request.status === 'processing' ? 'bg-blue-500 text-white' :
+                                    request.status === 'success' ? 'bg-emerald-500 text-white' :
+                                    'bg-red-500 text-white'
+                                }">
+                                    ${statusText}
+                                </span>
+                                <div class="flex space-x-1">
+                                    ${actionButtons}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Process request
+        function processRequest(requestId) {
+            showProcessingModal('Memproses permintaan...');
+            
+            setTimeout(() => {
+                const request = adminData.requests.find(r => r.id === requestId);
+                if (request) {
+                    request.status = 'processing';
+                    request.processingDate = new Date().toLocaleString('id-ID');
+                    localStorage.setItem('admin_requests', JSON.stringify(adminData.requests));
+                    
+                    updateStatistics();
+                    renderRequestsList();
+                    hideProcessingModal();
+                    showNotification('Permintaan sedang diproses');
+                }
+            }, 2000);
+        }
+        
+        // Complete request
+        function completeRequest(requestId) {
+            showProcessingModal('Menyelesaikan permintaan...');
+            
+            setTimeout(() => {
+                const request = adminData.requests.find(r => r.id === requestId);
+                if (request) {
+                    request.status = 'success';
+                    request.processedDate = new Date().toLocaleString('id-ID');
+                    request.admin = 'PMmax Technology Limited';
+                    localStorage.setItem('admin_requests', JSON.stringify(adminData.requests));
+                    
+                    updateStatistics();
+                    renderRequestsList();
+                    hideProcessingModal();
+                    showNotification('Permintaan berhasil diselesaikan');
+                }
+            }, 2000);
+        }
+        
+        // Reject request
+        function rejectRequest(requestId) {
+            if (confirm('Apakah Anda yakin ingin menolak permintaan ini?')) {
+                showProcessingModal('Menolak permintaan...');
+                
+                setTimeout(() => {
+                    const request = adminData.requests.find(r => r.id === requestId);
+                    if (request) {
+                        request.status = 'failed';
+                        request.processedDate = new Date().toLocaleString('id-ID');
+                        request.admin = 'PMmax Technology Limited';
+                        localStorage.setItem('admin_requests', JSON.stringify(adminData.requests));
+                        
+                        updateStatistics();
+                        renderRequestsList();
+                        hideProcessingModal();
+                        showNotification('Permintaan ditolak');
+                    }
+                }, 2000);
+            }
+        }
+        
+        // Show detail modal
+        function showDetail(requestId) {
+            const request = adminData.requests.find(r => r.id === requestId);
+            if (!request) return;
+            
+            currentRequestId = requestId;
+            
+            const detailContent = document.getElementById('detailContent');
+            detailContent.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">ID Permintaan:</span>
+                        <span class="text-white font-mono">${request.id}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Tanggal:</span>
+                        <span class="text-white">${request.date}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Nama Pemilik:</span>
+                        <span class="text-white">${request.ownerName}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Metode:</span>
+                        <span class="text-white">${request.method.toUpperCase()}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Nomor E-Wallet:</span>
+                        <span class="text-white font-mono">${request.number}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Jumlah:</span>
+                        <span class="text-emerald-400 font-bold">${formatRupiah(request.amount)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Status:</span>
+                        <span class="px-2 py-1 text-xs rounded-full ${
+                            request.status === 'pending' ? 'bg-yellow-500 text-black' :
+                            request.status === 'processing' ? 'bg-blue-500 text-white' :
+                            request.status === 'success' ? 'bg-emerald-500 text-white' :
+                            'bg-red-500 text-white'
+                        }">
+                            ${request.status === 'pending' ? 'Menunggu' :
+                              request.status === 'processing' ? 'Diproses' :
+                              request.status === 'success' ? 'Berhasil' : 'Gagal'}
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+        
+        // Show processing modal
+        function showProcessingModal(message) {
+            document.getElementById('processingText').textContent = message;
+            document.getElementById('processingModal').classList.remove('hidden');
+        }
+        
+        // Hide processing modal
+        function hideProcessingModal() {
+            document.getElementById('processingModal').classList.add('hidden');
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const icon = notification.querySelector('i');
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle text-emerald-400 mr-3';
+            } else if (type === 'error') {
+                icon.className = 'fas fa-exclamation-circle text-red-400 mr-3';
+            }
+            
+            document.getElementById('notificationText').textContent = message;
+            notification.classList.remove('hidden');
+            
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Format rupiah
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+        
+        // Initialize chart
+        function initializeChart() {
+            const today = new Date();
+            const last7Days = [];
+            const amounts = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toDateString();
+                
+                const dayRequests = adminData.requests.filter(r => 
+                    new Date(r.date).toDateString() === dateStr && r.status === 'success'
+                );
+                const dayAmount = dayRequests.reduce((sum, r) => sum + r.amount, 0);
+                
+                last7Days.push(date.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' }));
+                amounts.push(dayAmount);
+            }
+            
+            const data = [{
+                x: last7Days,
+                y: amounts,
+                type: 'bar',
+                name: 'Total Penarikan',
+                marker: {
+                    color: '#3b82f6',
+                    opacity: 0.8
+                }
+            }];
+            
+            const layout = {
+                title: {
+                    text: 'Penarikan 7 Hari Terakhir',
+                    font: { color: '#ffffff' }
+                },
+                xaxis: {
+                    title: 'Tanggal',
+                    color: '#ffffff',
+                    gridcolor: '#374151'
+                },
+                yaxis: {
+                    title: 'Jumlah (Rp)',
+                    color: '#ffffff',
+                    gridcolor: '#374151'
+                },
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#ffffff' }
+            };
+            
+            Plotly.newPlot('analyticsChart', data, layout, {responsive: true});
+        }
+        
+        // Event listeners
+        document.getElementById('statusFilter').addEventListener('change', renderRequestsList);
+        document.getElementById('methodFilter').addEventListener('change', renderRequestsList);
+        
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            loadAdminData();
+            updateStatistics();
+            renderRequestsList();
+            initializeChart();
+            showNotification('Data diperbarui');
+        });
+        
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const dataStr = JSON.stringify(adminData.requests, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'withdrawal_requests_' + new Date().toISOString().split('T')[0] + '.json';
+            link.click();
+            showNotification('Data berhasil diexport');
+        });
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('Apakah Anda yakin ingin keluar dari admin panel?')) {
+                window.location.href = 'login.html';
+            }
+        });
+        
+        document.getElementById('closeDetailModal').addEventListener('click', () => {
+            document.getElementById('detailModal').classList.add('hidden');
+        });
+        
+        document.getElementById('processRequestBtn').addEventListener('click', () => {
+            if (currentRequestId) {
+                processRequest(currentRequestId);
+                document.getElementById('detailModal').classList.add('hidden');
+            }
+        });
+        
+        // Initialize admin panel
+        initializeAdmin();
+    </script>
+</body>
+</html>
